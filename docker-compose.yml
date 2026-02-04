@@ -1,0 +1,130 @@
+services:
+  app:
+    build:
+      context: ./status_app
+    ports:
+      - "9000:9000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/status_app
+      - SECRET_KEY=docker-secret-key-123
+      - 'SERVICES_CONFIG={ "Service A": "http://service-a:8000", "Service B": "http://service-b:8000", "Service C": "http://service-c:8000", "Service D": "http://service-d:8000" }'
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
+      - ENVIRONMENT=production
+    depends_on:
+      - db
+      - jaeger
+      - service-a
+      - service-b
+      - service-c
+      - service-d
+    restart: always
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=status_app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Observability Stack
+  jaeger:
+    image: jaegertracing/jaeger:2.0.0
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - LOG_LEVEL=info
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    restart: always
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+    depends_on:
+      - prometheus
+      - jaeger
+    restart: always
+
+  # Mock Services
+  service-a:
+    build:
+      context: ./status_app
+    command: [ "python", "mock_service_container.py" ]
+    environment:
+      - SERVICE_NAME=Service A
+      - FAILURE_RATE=0.2
+      - PORT=8000
+    expose:
+      - "8000"
+
+  service-b:
+    build:
+      context: ./status_app
+    command: [ "python", "mock_service_container.py" ]
+    environment:
+      - SERVICE_NAME=Service B
+      - FAILURE_RATE=0.1
+      - PORT=8000
+    expose:
+      - "8000"
+
+  service-c:
+    build:
+      context: ./status_app
+    command: [ "python", "mock_service_container.py" ]
+    environment:
+      - SERVICE_NAME=Service C
+      - FAILURE_RATE=0.0
+      - LATENCY_MAX=0.2
+      - PORT=8000
+    expose:
+      - "8000"
+
+  service-d:
+    build:
+      context: ./status_app
+    command: [ "python", "mock_service_container.py" ]
+    environment:
+      - SERVICE_NAME=Service D
+      - FAILURE_RATE=0.0
+      - LATENCY_MAX=0.05
+      - PORT=8000
+    expose:
+      - "8000"
+
+volumes:
+  postgres_data:
+  prometheus_data:
+  grafana_data:
+
+

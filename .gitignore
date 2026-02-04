@@ -1,0 +1,99 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+venv/
+env/
+ENV/
+.venv
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+incidents.db
+
+# Logs
+*.log
+server.log
+*.pid
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.cover
+
+# Environment variables (IMPORTANT - contains secrets!)
+.env
+.env.local
+.env.*.local
+
+# Docker volumes (data persistence)
+postgres_data/
+prometheus_data/
+grafana_data/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Old service directories (replaced by generic mock)
+service_a/
+service_b/
+service_c/
+service_d/
+
+# Development scripts
+measure_latency.py
+verify_advanced.py
+reset_admin.py
+mock_service_c.py
+mock_service_d.py
+
+# Notes
+notes/
+
+# Artifacts directory (local brain storage)
+.gemini/
+
+# Docker build cache
+.dockerignore
+
+# macOS
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
